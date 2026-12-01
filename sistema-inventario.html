@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StockFlow | Inventario</title>
+  <style>
+    :root { --ink:#172033; --muted:#667085; --line:#e4e7ec; --surface:#fff; --ground:#f7f8fc; --blue:#315bef; --blue-dark:#2448c8; --warning:#d97706; --warn-bg:#fff7e8; --danger:#d92d20; --danger-bg:#fff1f0; --good:#027a48; --good-bg:#ecfdf3; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; color:var(--ink); background:var(--ground); }
+    header { min-height:76px; padding:0 5vw; display:flex; align-items:center; justify-content:space-between; color:#fff; background:#172033; }
+    .brand { font-size:1.25rem; font-weight:800; letter-spacing:-.04em; } .brand span { color:#91a8ff; }
+    .tag { color:#c7d0ee; font-size:.86rem; }
+    main { max-width:1280px; margin:0 auto; padding:32px 5vw 56px; }
+    .heading { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:25px; }
+    h1 { margin:0; font-size:clamp(1.6rem,4vw,2.25rem); letter-spacing:-.05em; } .heading p { margin:7px 0 0; color:var(--muted); }
+    button { border:0; border-radius:9px; padding:11px 15px; font:inherit; font-weight:700; cursor:pointer; transition:.15s; }
+    button:hover { transform:translateY(-1px); filter:brightness(.98); } button:focus, input:focus { outline:3px solid #b7c6ff; outline-offset:1px; }
+    .primary { color:#fff; background:var(--blue); } .primary:hover { background:var(--blue-dark); }
+    .secondary { color:#344054; background:#fff; border:1px solid #d0d5dd; } .danger { color:var(--danger); background:#fff; border:1px solid #f0b6b1; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:26px; }
+    .card { padding:19px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:0 1px 2px #1018280b; }
+    .stat-label { color:var(--muted); font-size:.85rem; font-weight:650; } .stat-value { margin-top:5px; font-size:1.65rem; font-weight:800; letter-spacing:-.05em; }
+    .stat-alert { border-color:#f4d499; background:var(--warn-bg); } .stat-alert .stat-value { color:#a35c00; }
+    .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:17px; border:1px solid var(--line); border-bottom:0; border-radius:12px 12px 0 0; background:#fff; }
+    .search { flex:1 1 260px; position:relative; } .search span { position:absolute; left:12px; top:9px; color:#98a2b3; } input, select { width:100%; padding:10px 11px; border:1px solid #d0d5dd; border-radius:8px; color:var(--ink); font:inherit; background:#fff; } .search input { padding-left:34px; }
+    #filter { width:auto; min-width:165px; } .table-box { overflow:auto; border:1px solid var(--line); border-radius:0 0 12px 12px; background:#fff; }
+    table { width:100%; border-collapse:collapse; min-width:780px; } th { padding:12px 17px; text-align:left; color:#667085; background:#f9fafb; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; } td { padding:15px 17px; border-top:1px solid #eaecf0; font-size:.92rem; } .product-name { font-weight:750; } .product-id { margin-top:3px; color:#98a2b3; font-size:.77rem; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:100px; font-size:.75rem; font-weight:750; } .pill.good { background:var(--good-bg); color:var(--good); } .pill.low { background:var(--warn-bg); color:#a35c00; } .pill.out { background:var(--danger-bg); color:var(--danger); }
+    .action-set { display:flex; gap:6px; } .mini { padding:7px 9px; color:#344054; background:#f2f4f7; font-size:.78rem; } .mini.out { color:var(--danger); } .mini.edit { color:var(--blue); }
+    .lower { display:grid; grid-template-columns:1.25fr .75fr; gap:20px; margin-top:26px; } h2 { margin:0 0 12px; font-size:1.05rem; } .note { margin:0 0 15px; color:var(--muted); font-size:.88rem; }
+    .restock-item { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:12px 0; border-top:1px solid #eaecf0; } .restock-item:first-of-type { border-top:0; } .empty { color:var(--muted); padding:16px 0; font-size:.9rem; } .history { max-height:274px; overflow:auto; } .history-item { display:grid; grid-template-columns:9px 1fr auto; align-items:center; gap:9px; padding:10px 0; border-top:1px solid #eaecf0; font-size:.86rem; } .dot { width:8px; height:8px; border-radius:50%; background:var(--good); } .dot.exit { background:var(--danger); } .history small { display:block; color:var(--muted); margin-top:2px; }
+    dialog { width:min(510px,calc(100% - 28px)); padding:0; border:0; border-radius:14px; box-shadow:0 20px 45px #10182844; } dialog::backdrop { background:#10182888; } .modal-head { display:flex; align-items:center; justify-content:space-between; padding:20px 23px 14px; } .modal-head h2 { margin:0; font-size:1.2rem; } .close { padding:2px 8px; color:#667085; background:transparent; font-size:1.5rem; } form { padding:4px 23px 22px; } label { display:block; margin-top:14px; color:#344054; font-size:.86rem; font-weight:700; } label input { margin-top:6px; } .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:13px; } .form-grid label { min-width:0; } .help { margin:11px 0 0; color:#667085; font-size:.8rem; } .error { min-height:18px; margin-top:11px; color:var(--danger); font-size:.84rem; font-weight:600; } .form-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:12px; }
+    .toast { position:fixed; right:20px; bottom:20px; z-index:5; padding:12px 15px; color:#fff; background:#172033; border-radius:9px; box-shadow:0 5px 16px #10182833; opacity:0; transform:translateY(12px); pointer-events:none; transition:.2s; } .toast.show { opacity:1; transform:none; }
+    @media(max-width:800px) { header { padding:0 5vw; } .stats { grid-template-columns:repeat(2,1fr); } .lower { grid-template-columns:1fr; } .heading { align-items:start; flex-direction:column; } } @media(max-width:430px) { .stats { gap:10px; } .card { padding:14px; } .stat-value { font-size:1.35rem; } .form-grid { grid-template-columns:1fr; gap:0; } }
+  </style>
+</head>
+<body>
+  <header><div class="brand">Stock<span>Flow</span></div><div class="tag">Control de inventario</div></header>
+  <main>
+    <section class="heading"><div><h1>Inventario</h1><p>Administre productos, movimientos y reposiciones en un solo lugar.</p></div><button class="primary" id="newProduct">+ Nuevo producto</button></section>
+    <section class="stats" aria-label="Resumen de inventario">
+      <div class="card"><div class="stat-label">Productos registrados</div><div class="stat-value" id="totalProducts">0</div></div>
+      <div class="card"><div class="stat-label">Unidades disponibles</div><div class="stat-value" id="totalUnits">0</div></div>
+      <div class="card"><div class="stat-label">Valor del inventario</div><div class="stat-value" id="inventoryValue">$0</div></div>
+      <div class="card stat-alert"><div class="stat-label">Requieren reposición</div><div class="stat-value" id="lowCount">0</div></div>
+    </section>
+    <section aria-label="Productos registrados">
+      <div class="toolbar"><div class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar por nombre…" aria-label="Buscar producto"></div><select id="filter" aria-label="Filtrar productos"><option value="all">Todos los productos</option><option value="low">Stock bajo</option><option value="out">Sin stock</option></select></div>
+      <div class="table-box"><table><thead><tr><th>Producto</th><th>Precio unitario</th><th>Disponible</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productRows"></tbody></table></div>
+    </section>
+    <section class="lower">
+      <article class="card"><h2>Productos para reponer</h2><p class="note">Artículos cuya cantidad disponible alcanzó o está por debajo del mínimo definido.</p><div id="restockList"></div></article>
+      <article class="card"><h2>Últimos movimientos</h2><p class="note">Las operaciones actualizan el stock de forma inmediata.</p><div class="history" id="movementList"></div></article>
+    </section>
+  </main>
+  <dialog id="productDialog"><div class="modal-head"><h2 id="productDialogTitle">Nuevo producto</h2><button class="close" data-close="productDialog" aria-label="Cerrar">×</button></div><form id="productForm" novalidate><input type="hidden" id="productId"><label>Nombre del producto<input id="name" required maxlength="80" placeholder="Ej. Auriculares inalámbricos"></label><div class="form-grid"><label>Precio unitario<input id="price" required type="number" min="0" step="0.01" placeholder="0.00"></label><label>Cantidad inicial<input id="quantity" required type="number" min="0" step="1" placeholder="0"></label></div><label>Stock mínimo para alerta<input id="minimum" required type="number" min="0" step="1" value="5"></label><div class="error" id="productError"></div><div class="form-actions"><button type="button" class="secondary" data-close="productDialog">Cancelar</button><button class="primary" type="submit">Guardar producto</button></div></form></dialog>
+  <dialog id="movementDialog"><div class="modal-head"><h2 id="movementTitle">Registrar movimiento</h2><button class="close" data-close="movementDialog" aria-label="Cerrar">×</button></div><form id="movementForm" novalidate><input type="hidden" id="movementProductId"><input type="hidden" id="movementType"><p class="help" id="movementProductName"></p><label>Cantidad de unidades<input id="movementQuantity" required type="number" min="1" step="1" placeholder="0"></label><div class="error" id="movementError"></div><div class="form-actions"><button type="button" class="secondary" data-close="movementDialog">Cancelar</button><button class="primary" type="submit">Confirmar movimiento</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const storageKey='stockflow-products-v1', moveKey='stockflow-movements-v1';
+    const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(n);
+    const seed=[{id:'p1',name:'Cuaderno A4',price:3200,quantity:18,minimum:8},{id:'p2',name:'Lapicera azul',price:950,quantity:4,minimum:10},{id:'p3',name:'Resaltador',price:1200,quantity:0,minimum:6}];
+    let products=JSON.parse(localStorage.getItem(storageKey)||'null')||seed;
+    let movements=JSON.parse(localStorage.getItem(moveKey)||'null')||[];
+    const $=id=>document.getElementById(id); const save=()=>{localStorage.setItem(storageKey,JSON.stringify(products));localStorage.setItem(moveKey,JSON.stringify(movements));};
+    function status(p){if(p.quantity===0)return ['Sin stock','out']; if(p.quantity<=p.minimum)return ['Stock bajo','low']; return ['Disponible','good'];}
+    function render(){
+      const q=$('search').value.trim().toLocaleLowerCase(), filter=$('filter').value;
+      const visible=products.filter(p=>p.name.toLocaleLowerCase().includes(q)&&(filter==='all'||(filter==='low'&&p.quantity>0&&p.quantity<=p.minimum)||(filter==='out'&&p.quantity===0)));
+      $('productRows').innerHTML=visible.length?visible.map(p=>{const [label,kind]=status(p);return `<tr><td><div class="product-name">${escapeHtml(p.name)}</div><div class="product-id">Mínimo: ${p.minimum} unidades</div></td><td>${money(p.price)}</td><td><strong>${p.quantity}</strong> u.</td><td><span class="pill ${kind}">${label}</span></td><td><div class="action-set"><button class="mini" onclick="openMovement('${p.id}','in')">+ Ingreso</button><button class="mini out" onclick="openMovement('${p.id}','out')">− Salida</button><button class="mini edit" onclick="openEdit('${p.id}')">Editar</button></div></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No se encontraron productos con esos criterios.</td></tr>';
+      const lows=products.filter(p=>p.quantity<=p.minimum); $('totalProducts').textContent=products.length; $('totalUnits').textContent=products.reduce((n,p)=>n+p.quantity,0); $('inventoryValue').textContent=money(products.reduce((n,p)=>n+p.price*p.quantity,0)); $('lowCount').textContent=lows.length;
+      $('restockList').innerHTML=lows.length?lows.map(p=>`<div class="restock-item"><div><strong>${escapeHtml(p.name)}</strong><div class="product-id">Mínimo ${p.minimum} · Disponible ${p.quantity}</div></div><span class="pill ${p.quantity===0?'out':'low'}">${p.quantity===0?'Sin stock':'Reponer'}</span></div>`).join(''):'<div class="empty">Todo el inventario está por encima del mínimo.</div>';
+      $('movementList').innerHTML=movements.length?movements.slice(0,8).map(m=>`<div class="history-item"><span class="dot ${m.type==='out'?'exit':''}"></span><div><strong>${m.type==='in'?'Ingreso':'Salida'} de ${m.quantity} u. · ${escapeHtml(m.name)}</strong><small>${m.date}</small></div><span class="pill ${m.type==='in'?'good':'out'}">${m.type==='in'?'+':'−'}${m.quantity}</span></div>`).join(''):'<div class="empty">Aún no se registraron movimientos.</div>';
+    }
+    function escapeHtml(s){return String(s).replace(/[&<>'\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+    function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+    function close(id){$(id).close();}
+    document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+    $('newProduct').addEventListener('click',()=>{ $('productForm').reset();$('productId').value='';$('minimum').value=5;$('productDialogTitle').textContent='Nuevo producto';$('productError').textContent='';$('productDialog').showModal();$('name').focus();});
+    window.openEdit=id=>{const p=products.find(x=>x.id===id);$('productId').value=p.id;$('name').value=p.name;$('price').value=p.price;$('quantity').value=p.quantity;$('minimum').value=p.minimum;$('productError').textContent='';$('productDialogTitle').textContent='Editar producto';$('productDialog').showModal();};
+    $('productForm').addEventListener('submit',e=>{e.preventDefault();const id=$('productId').value,name=$('name').value.trim(),price=Number($('price').value),quantity=Number($('quantity').value),minimum=Number($('minimum').value);if(!name||[price,quantity,minimum].some(n=>!Number.isFinite(n)||n<0)||!Number.isInteger(quantity)||!Number.isInteger(minimum))return $('productError').textContent='Complete todos los campos con valores válidos.'; if(id){Object.assign(products.find(p=>p.id===id),{name,price,quantity,minimum});toast('Producto actualizado correctamente.')}else{products.unshift({id:crypto.randomUUID(),name,price,quantity,minimum});toast('Producto registrado correctamente.')}save();render();close('productDialog');});
+    window.openMovement=(id,type)=>{const p=products.find(x=>x.id===id);$('movementProductId').value=id;$('movementType').value=type;$('movementTitle').textContent=type==='in'?'Registrar ingreso':'Registrar salida';$('movementProductName').textContent=`${p.name} · Stock actual: ${p.quantity} unidades`;$('movementQuantity').value='';$('movementError').textContent='';$('movementDialog').showModal();$('movementQuantity').focus();};
+    $('movementForm').addEventListener('submit',e=>{e.preventDefault();const p=products.find(x=>x.id===$('movementProductId').value),type=$('movementType').value,quantity=Number($('movementQuantity').value);if(!Number.isInteger(quantity)||quantity<1)return $('movementError').textContent='Indique una cantidad entera mayor que cero.';if(type==='out'&&quantity>p.quantity)return $('movementError').textContent=`Movimiento rechazado: solo hay ${p.quantity} unidades disponibles.`;p.quantity+=type==='in'?quantity:-quantity;movements.unshift({type,quantity,name:p.name,date:new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short'}).format(new Date())});save();render();close('movementDialog');toast(type==='in'?'Ingreso registrado y stock actualizado.':'Salida registrada y stock actualizado.');});
+    $('search').addEventListener('input',render);$('filter').addEventListener('change',render);render();
+  </script>
+</body>
+</html>
